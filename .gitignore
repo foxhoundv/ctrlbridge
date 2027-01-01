@@ -1,0 +1,18 @@
+# Exclude local-only folders from git changes and pull requests
+api/
+resources/
+.claude/
+.vscode/
+.venv/
+planned/
+resources/
+session capture/
+
+# Sensitive files — never push to remote
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.pyc

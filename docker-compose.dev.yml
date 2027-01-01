@@ -1,0 +1,17 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CtrlBridge — docker-compose.dev.yml
+# Development override for hot-reload (no rebuild needed for most code edits)
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  ctrlbridge:
+    environment:
+      - UVICORN_RELOAD=1
+
+    # Bind-mount source so Python/CSS/JS edits are reflected immediately.
+    volumes:
+      - ./backend:/app/backend
+      - ./frontend:/app/frontend
+      - ./entrypoint.sh:/app/entrypoint.sh
