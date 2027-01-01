@@ -1,7 +1,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # CtrlBridge — docker-compose.yml
 # ─────────────────────────────────────────────────────────────────────────────
-# Usage:
+# Usage (build from source; to run the published image use
+# docker-compose.release.yml instead — see README "Install"):
 #   docker compose up --build          # first run
 #   docker compose up -d               # detached / background
 #   docker compose logs -f ctrlbridge # follow logs
