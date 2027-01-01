@@ -599,6 +599,29 @@ class AuthService:
                 (int(param_hash), value_type, value_repr, now, now),
             )
 
+    def record_unknown_hashes(self, batch: Dict[int, tuple]) -> None:
+        """Record many sightings in one transaction; batch maps hash -> (count, type, value)."""
+        now = _to_iso(utc_now())
+        rows = [
+            (int(h), vtype, json.dumps(value), int(count), now, now, int(count))
+            for h, (count, vtype, value) in batch.items()
+        ]
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT INTO unknown_hash_events (
+                    param_hash, last_value_type, last_value_repr, sample_count, first_seen_at, last_seen_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(param_hash) DO UPDATE SET
+                    last_value_type = excluded.last_value_type,
+                    last_value_repr = excluded.last_value_repr,
+                    sample_count = unknown_hash_events.sample_count + ?,
+                    last_seen_at = excluded.last_seen_at
+                """,
+                rows,
+            )
+
     def list_unknown_hashes(self) -> List[Dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute(
