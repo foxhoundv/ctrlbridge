@@ -2,7 +2,7 @@
 
 <img src="assets/ctrlbridge-logo.png" alt="CtrlBridge logo" width="160">
 
-# CtrlBridge v2027.01.01
+# CtrlBridge v2027.01.01b
 
 **Bridging how you control your Mixer!**
 
@@ -44,14 +44,14 @@ If you like this and want to support ongoing development, consider backing the p
 Images are published per release as `ghcr.io/foxhoundv/ctrlbridge:<version>` (no `v` prefix, no `latest` tag).
 
 ```bash
-docker pull ghcr.io/foxhoundv/ctrlbridge:2027.01.01
+docker pull ghcr.io/foxhoundv/ctrlbridge:2027.01.01b
 
 docker run -d --name ctrlbridge --restart unless-stopped --privileged \
   -p 8000:8000 -p 2224:2224/udp -p 2225:2225/udp \
   -v ctrlbridge_data:/data \
   -v ctrlbridge_recordings:/recordings \
   -v ctrlbridge_snapshots:/snapshots \
-  ghcr.io/foxhoundv/ctrlbridge:2027.01.01
+  ghcr.io/foxhoundv/ctrlbridge:2027.01.01b
 ```
 
 Open **http://&lt;server-ip&gt;:8000** and create the first administrator; the
@@ -70,7 +70,7 @@ in the `ctrlbridge_data` volume.
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/foxhoundv/ctrlbridge/main/docker-compose.release.yml
 curl -fsSLO https://raw.githubusercontent.com/foxhoundv/ctrlbridge/main/.env.example
-cp .env.example .env        # optional: set WING_IP, CTRLBRIDGE_TAG=2027.01.01, ...
+cp .env.example .env        # optional: set WING_IP, CTRLBRIDGE_TAG=2027.01.01b, ...
 docker compose -f docker-compose.release.yml up -d
 ```
 
@@ -88,7 +88,7 @@ See [Build from source](#build-from-source) below.
 
 ### Networking notes
 
-- **Linux:** bridge mode with the port mappings above works; for simpler NAT-free networking you may use `--network host` (drop the `-p` flags) or `network_mode: host` in Compose.
+- **Linux (including Docker in a Proxmox LXC):** use host networking (`--network host` without `-p` flags; `docker-compose.release.yml` already sets `network_mode: host`). Bridge mode cannot deliver the Setup Wizard's UDP broadcast discovery to the Wing, so auto-detect will not find it.
 - **Windows / macOS (Docker Desktop):** host networking is not supported; use the port mappings. Docker Desktop also does not expose USB audio devices to containers, so recording from the Wing USB is not available there.
 - **Firewall:** allow `8000/tcp`, `2224/udp`, `2225/udp` inbound, e.g. `sudo ufw allow 8000/tcp && sudo ufw allow 2224:2225/udp`.
 
@@ -125,7 +125,7 @@ For administrator-approved, rollback-protected updates from the web UI inside a 
 
 ---
 
-## What's New in v2027.01.01
+## What's New in v2027.01.01b
 
 🔐 **Auth + Setup Flow Polish**:
 

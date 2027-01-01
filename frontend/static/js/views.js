@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01 — Views, View Builders, Theme Toggle
+// CtrlBridge v2027.01.01b — Views, View Builders, Theme Toggle
 // ── VIEW SWITCHER ───────────────────────────────────
 function setView(v) {
   state._currentView = v;

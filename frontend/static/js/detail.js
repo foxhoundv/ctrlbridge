@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01 — Channel Selection & Detail Panel
+// CtrlBridge v2027.01.01b — Channel Selection & Detail Panel
 const DETAIL_SECTION_MAP = {
   ch:   ['eq', 'dyn', 'gate', 'sends'],
   aux:  ['eq', 'dyn', 'gate', 'sends'],

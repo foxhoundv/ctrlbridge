@@ -3,7 +3,7 @@
 
 const NOTIFIER = {
   notifications: [],
-  currentVersion: '2027.01.01',
+  currentVersion: '2027.01.01b',
   checkInterval: null,
   unreadCount: 0,
   updatePolling: false,

@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01 — State, Constants, LAYERS Config
+// CtrlBridge v2027.01.01b — State, Constants, LAYERS Config
 // ── STATE ──────────────────────────────────────────
 const state = {
   connected: false,
