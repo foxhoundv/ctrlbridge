@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CtrlBridge</title>
+  <link rel="icon" href="/static/images/landing/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/static/images/landing/apple-touch-icon.png">
   <style id="bootGuardStyle">
     body > * { display: none !important; }
     #authShell {
@@ -17,8 +19,43 @@
   <link rel="stylesheet" href="/static/css/main.css">
   <link rel="stylesheet" href="/static/css/wizard.css">
   <link rel="stylesheet" href="/static/css/vendor/materialdesignicons.min.css">
+  <link rel="stylesheet" href="/static/css/landing.css">
+  <script src="/static/js/mixers.js"></script>
+  <script src="/static/js/landing.js"></script>
   </head>
 <body class="auth-booting auth-active">
+
+<div class="landing-shell" id="landingShell" aria-hidden="true">
+  <main class="landing-card" aria-labelledby="landingTitle">
+    <header class="landing-brand">
+      <img class="landing-logo" src="/static/images/landing/ctrlbridge-logo.png" srcset="/static/images/landing/ctrlbridge-logo-192.png 192w, /static/images/landing/ctrlbridge-logo.png 512w" sizes="120px" width="120" height="120" alt="CtrlBridge logo">
+      <h1 class="landing-wordmark" id="landingTitle">Ctrl<span>Bridge</span></h1>
+      <p class="landing-tagline">Bridging how you control your Mixer!</p>
+    </header>
+
+    <div class="landing-fields">
+      <label class="landing-field">
+        <span>Brand</span>
+        <select class="landing-select" id="landingBrand"></select>
+      </label>
+      <label class="landing-field">
+        <span>Model</span>
+        <select class="landing-select" id="landingModel" disabled></select>
+      </label>
+    </div>
+
+    <figure class="landing-preview">
+      <img id="landingPreviewImg" src="/static/images/landing/generic-mixer.svg" alt="Placeholder illustration of a mixer">
+      <figcaption id="landingPreviewCaption">Choose your brand and model</figcaption>
+    </figure>
+    <div class="sr-only" id="landingStatus" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
+
+    <div class="landing-actions">
+      <button class="landing-btn" id="landingCancel" type="button" hidden>Cancel</button>
+      <button class="landing-btn landing-btn-primary" id="landingContinue" type="button" disabled>Continue</button>
+    </div>
+  </main>
+</div>
 
 <div class="auth-shell auth-pending" id="authShell" aria-hidden="true">
   <div class="auth-bg" id="authVantaBg" aria-hidden="true"></div>
@@ -80,6 +117,7 @@
         <button class="auth-submit" id="authSubmit" type="submit">Sign in</button>
         <button class="auth-back-btn" id="authBackBtn" type="button" style="display:none">Back</button>
       </form>
+      <button class="landing-switch" type="button" data-switch-mixer>Change mixer</button>
     </section>
   </div>
 </div>
@@ -101,6 +139,7 @@
     <button class="nav-btn nav-btn-setup" id="nav-setup" onclick="openWizard()" title="CtrlBridge settings only — does not affect the Behringer Wing console">Setup ⚙</button>
   </div>
   <div class="topbar-status">
+    <button class="landing-switch" type="button" data-switch-mixer title="Return to the mixer picker">Change mixer</button>
     <div class="user-pill" id="userPill" hidden>
       <div class="user-pill-meta">
         <span class="user-pill-name" id="userPillName">Signed out</span>

@@ -1,0 +1,139 @@
+/* Landing screen: brand / model picker shown before the Wing Remote UI */
+#landingShell { display: none; }
+
+html.landing-active #landingShell {
+  display: flex !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 13000 !important;
+}
+html.landing-active #authShell { display: none !important; }
+html.landing-active body { overflow: hidden; }
+
+.landing-shell {
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 18% 22%, var(--orange-glow), transparent 32%),
+    radial-gradient(circle at 82% 78%, rgba(74, 158, 255, .12), transparent 30%),
+    var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Barlow', sans-serif;
+}
+
+.landing-card {
+  width: min(560px, 100%);
+  margin: auto;
+  padding: 32px 28px;
+  border: 1px solid var(--border-hi);
+  border-radius: 16px;
+  background: var(--bg-panel);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.landing-brand { text-align: center; }
+.landing-logo {
+  width: 120px; height: 120px; display: block; margin: 0 auto 8px;
+  filter: drop-shadow(0 6px 16px var(--orange-glow));
+}
+.landing-wordmark {
+  margin: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.landing-wordmark span { color: var(--orange); }
+.landing-tagline { margin: 6px 0 0; color: var(--text-dim); font-size: 16px; }
+
+.landing-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.landing-field { display: flex; flex-direction: column; gap: 6px; }
+.landing-field > span {
+  color: var(--text-dim);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.landing-select {
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--border-hi);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 15px;
+}
+.landing-select:disabled { opacity: .5; cursor: not-allowed; }
+
+.landing-preview {
+  margin: 0;
+  padding: 4px 0 0;
+  text-align: center;
+}
+.landing-preview img {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  max-height: 260px;
+  margin: 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .5)) drop-shadow(0 0 28px var(--orange-glow));
+}
+:root.light .landing-preview img { filter: drop-shadow(0 14px 12px rgba(26, 28, 34, .28)) drop-shadow(0 0 24px var(--orange-glow)); }
+:root.mid .landing-preview img { filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .4)) drop-shadow(0 0 28px var(--orange-glow)); }
+.landing-preview figcaption { margin-top: 12px; color: var(--text-dim); font-size: 14px; min-height: 1.3em; }
+
+.landing-actions { display: flex; gap: 10px; }
+.landing-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hi);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.landing-btn-primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+.landing-btn:disabled { opacity: .45; cursor: not-allowed; }
+.landing-btn[hidden] { display: none; }
+
+.landing-select:focus-visible,
+.landing-btn:focus-visible,
+.landing-switch:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.landing-switch {
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--text-dim);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.landing-switch:hover { color: var(--text-primary); border-color: var(--border-hi); }
+.auth-card .landing-switch { margin: 12px auto 0; display: block; height: 28px; }
+
+@media (max-width: 520px) {
+  .landing-card { padding: 24px 18px; }
+  .landing-fields { grid-template-columns: 1fr; }
+  .landing-wordmark { font-size: 32px; }
+}
