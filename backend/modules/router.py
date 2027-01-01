@@ -80,6 +80,8 @@ class Router:
         self._dump_capturing = False
         self._last_unknown_export = 0.0
         self._pending_unknown: Dict[int, tuple] = {}
+        self._unknown_lock = threading.Lock()
+        self._unknown_export_running = False
         self.last_static_hash_source: Optional[str] = None
         self.last_static_hash_count: int = 0
 
@@ -262,9 +264,10 @@ class Router:
         if not osc_path:
             if self.auth_service:
                 # Buffered: a synchronous SQLite write per event stalls the event loop.
-                prev = self._pending_unknown.get(int(param_hash))
-                count = (prev[0] if prev else 0) + 1
-                self._pending_unknown[int(param_hash)] = (count, value_type, value)
+                with self._unknown_lock:
+                    prev = self._pending_unknown.get(int(param_hash))
+                    count = (prev[0] if prev else 0) + 1
+                    self._pending_unknown[int(param_hash)] = (count, value_type, value)
             self.export_unknown_hashes()
             return False
 
@@ -286,10 +289,28 @@ class Router:
         if not self.auth_service or not self.unknown_hashes_file:
             return
         now = time.monotonic()
-        if not force and now - self._last_unknown_export < 2.0:
+        if not force:
+            if now - self._last_unknown_export < 30.0 or self._unknown_export_running:
+                return
+            self._last_unknown_export = now
+            self._unknown_export_running = True
+            # Reading the table and rewriting the file is slow; keep it off the event loop.
+            threading.Thread(target=self._export_unknown_hashes_bg, daemon=True).start()
             return
         self._last_unknown_export = now
-        pending, self._pending_unknown = self._pending_unknown, {}
+        self._write_unknown_export()
+
+    def _export_unknown_hashes_bg(self) -> None:
+        try:
+            self._write_unknown_export()
+        except Exception as exc:
+            log.warning(f"[NRP] Unknown-hash export failed: {exc}")
+        finally:
+            self._unknown_export_running = False
+
+    def _write_unknown_export(self) -> None:
+        with self._unknown_lock:
+            pending, self._pending_unknown = self._pending_unknown, {}
         if pending:
             self.auth_service.record_unknown_hashes(pending)
         unknown_rows = self.auth_service.list_unknown_hashes()
