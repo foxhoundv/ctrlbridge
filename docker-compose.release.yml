@@ -12,27 +12,32 @@
 # also saves the Wing IP in the persistent /data volume.
 #
 # Pick a release with CTRLBRIDGE_TAG (no leading "v"), e.g. in .env:
-#   CTRLBRIDGE_TAG=2027.01.01
+#   CTRLBRIDGE_TAG=2027.01.01b
 #
 # Update: set the new CTRLBRIDGE_TAG, then
 #   docker compose -f docker-compose.release.yml pull
 #   docker compose -f docker-compose.release.yml up -d
 # Never use "down -v": it deletes your users, settings and recordings.
 #
-# Linux only: for simpler networking replace the ports: block with
-#   network_mode: host
-# Docker Desktop (Windows/macOS) does not support host networking.
+# Networking: this file uses host networking (Linux, including Docker in a
+# Proxmox LXC) so the Setup Wizard's UDP broadcast discovery ("WING?") can
+# reach the Wing and its replies can reach the container. The Web UI is then
+# served directly on port 8000 of the host.
+# Docker Desktop (Windows/macOS) does not support host networking: delete the
+# network_mode line and add this block instead (discovery will not work there;
+# enter the Wing IP manually):
+#   ports:
+#     - "8000:8000"
+#     - "2224:2224/udp"
+#     - "2225:2225/udp"
 
 services:
   ctrlbridge:
-    image: ghcr.io/foxhoundv/ctrlbridge:${CTRLBRIDGE_TAG:-2027.01.01}
+    image: ghcr.io/foxhoundv/ctrlbridge:${CTRLBRIDGE_TAG:-2027.01.01b}
     container_name: ctrlbridge
     restart: unless-stopped
 
-    ports:
-      - "8000:8000"           # Web UI (TCP)
-      - "2224:2224/udp"       # OSC push events (Wing -> container)
-      - "2225:2225/udp"       # Meter data      (Wing -> container)
+    network_mode: host
 
     # Lets the container detect /dev/snd for Wing USB audio recording.
     # Remove it if you do not record over USB.
