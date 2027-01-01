@@ -114,7 +114,7 @@ class SampleRateTests(unittest.IsolatedAsyncioTestCase):
             setter.assert_awaited_once_with("wing", 2223, 44100)
             save.assert_called_once_with(payload)
             self.assertTrue(result["osc_client"]["success"])
-            task.assert_not_called()
+            task.call_args.args[0].close()
 
     async def test_setup_lock_is_released_after_failure(self):
         async def fail(_payload):

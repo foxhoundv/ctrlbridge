@@ -41,25 +41,6 @@ class ConnectionStatusTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([call.args[0]["connected"] for call in broadcasts.await_args_list], [True, True])
         self.assertTrue(state.wing_connected_event.is_set())
 
-    async def test_overlapping_bulk_queries_run_once(self):
-        release = asyncio.Event()
-        calls = 0
-
-        async def slow_impl():
-            nonlocal calls
-            calls += 1
-            await release.wait()
-
-        with patch.object(main, "_bulk_query_wing_impl", slow_impl):
-            first = asyncio.create_task(main.bulk_query_wing())
-            await asyncio.sleep(0)
-            await main.bulk_query_wing()
-            release.set()
-            await first
-            await main.bulk_query_wing()
-
-        self.assertEqual(calls, 2)
-
 
 if __name__ == "__main__":
     unittest.main()

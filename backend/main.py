@@ -3084,8 +3084,12 @@ async def _apply_setup_config(payload: dict):
         await broadcast({"type": "resync_required", "reason": "wing_target_changed"})
         results["osc_client"] = {"success": True, "message": f"OSC client updated → {new_ip}:{new_port}"}
 
-        # No explicit re-query here: wing_connected was reset above, so the probe
-        # loop reconnects and runs bulk_query_wing() itself.
+        async def _post_apply_refresh() -> None:
+            # Give target updates a moment, then force a full state re-query.
+            await asyncio.sleep(1.0)
+            await bulk_query_wing()
+
+        asyncio.create_task(_post_apply_refresh())
     except Exception as e:
         results.setdefault("database", {"success": False, "message": str(e)})
         results["osc_client"] = {"success": False, "message": str(e)}
@@ -3320,23 +3324,7 @@ async def _query_phase(paths: list[str], phase_name: str) -> None:
     log.info(f"Startup query phase '{phase_name}' sent ({sent} queries in {(_t.monotonic() - t0):.2f}s)")
 
 
-_bulk_query_running = False
-
-
 async def bulk_query_wing():
-    """Run the startup state query, skipping the request if one is already in flight."""
-    global _bulk_query_running
-    if _bulk_query_running:
-        log.info("Bulk Wing query already running — skipping duplicate request")
-        return
-    _bulk_query_running = True
-    try:
-        await _bulk_query_wing_impl()
-    finally:
-        _bulk_query_running = False
-
-
-async def _bulk_query_wing_impl():
     """
     Two-tier Wing state query:
 
