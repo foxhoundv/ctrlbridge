@@ -1,7 +1,25 @@
+<div align="center">
+
+<img src="assets/ctrlbridge-logo.png" alt="CtrlBridge logo" width="160">
+
 # CtrlBridge v2027.01.01
+
+**Bridging how you control your Mixer!**
 
 A self-hosted web application for remotely controlling a **Behringer Wing** digital
 mixer and recording multitrack audio — all from your browser, running in Docker.
+
+[![Latest release](https://img.shields.io/github/v/release/foxhoundv/ctrlbridge?style=for-the-badge&label=release)](https://github.com/foxhoundv/ctrlbridge/releases/latest)
+[![Release image](https://img.shields.io/github/actions/workflow/status/foxhoundv/ctrlbridge/release-image.yml?style=for-the-badge&label=release%20image)](https://github.com/foxhoundv/ctrlbridge/actions/workflows/release-image.yml)
+[![GHCR image](https://img.shields.io/badge/ghcr.io-foxhoundv%2Fctrlbridge-2496ED?style=for-the-badge&logo=github)](https://github.com/foxhoundv/ctrlbridge/pkgs/container/ctrlbridge)
+
+![Docker](https://img.shields.io/badge/docker-linux%2Famd64%20%7C%20linux%2Farm64-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Mixer](https://img.shields.io/badge/mixer-Behringer%20Wing-black?style=flat-square)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
+
+[**Install**](#install) · [**Features**](#features) · [**Configuration**](#configuration) · [**Updating**](#updating) · [**Docs**](#docs)
+
+</div>
 
 > Implements the official **Wing Remote Protocols V3.1.0** by Patrick-Gilles Maillot
 > (authorized by Behringer/Music Tribe).
@@ -9,6 +27,101 @@ mixer and recording multitrack audio — all from your browser, running in Docke
 If you like this and want to support ongoing development, consider backing the project on Patreon:
 
 [![Support on Patreon](images/webappproducts-preview.png)](https://patreon.com/foxhoundv?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink)
+
+---
+
+## Install
+
+### Prerequisites
+
+- A Linux server (or Proxmox LXC, Windows or macOS with Docker Desktop) running **Docker Engine 24+**; the Compose option needs the Compose v2 plugin (`docker compose`; `required: false` env files need Compose 2.24+).
+- A Behringer Wing on the same network with **OSC enabled** (see [Wing Network Setup](#wing-network-setup)) and a static IP.
+- Free ports on the server: **8000/tcp**, **2224/udp** and **2225/udp**.
+- Optional: the Wing's USB audio cable connected to the server for multitrack recording.
+
+### Option 1 — `docker run` (fastest)
+
+Images are published per release as `ghcr.io/foxhoundv/ctrlbridge:<version>` (no `v` prefix, no `latest` tag).
+
+```bash
+docker pull ghcr.io/foxhoundv/ctrlbridge:2027.01.01
+
+docker run -d --name ctrlbridge --restart unless-stopped --privileged \
+  -p 8000:8000 -p 2224:2224/udp -p 2225:2225/udp \
+  -v ctrlbridge_data:/data \
+  -v ctrlbridge_recordings:/recordings \
+  -v ctrlbridge_snapshots:/snapshots \
+  ghcr.io/foxhoundv/ctrlbridge:2027.01.01
+```
+
+Open **http://&lt;server-ip&gt;:8000** and create the first administrator; the
+[Setup Wizard](#first-run) opens automatically. No `.env` file is required:
+the image carries defaults, and the Wing IP you enter in the wizard is stored
+in the `ctrlbridge_data` volume.
+
+- `--privileged` is only needed so the container can detect the Wing's USB audio (`/dev/snd`); it can be dropped if you do not record over USB.
+- To preset settings, add `-e WING_IP=192.168.1.x` (or `--env-file .env`).
+- Optional: add `-v /var/run/docker.sock:/var/run/docker.sock` to let the wizard's **restart** button restart the container. Without it, restart from the host with `docker restart ctrlbridge`.
+
+### Option 2 — Docker Compose (release image)
+
+[`docker-compose.release.yml`](docker-compose.release.yml) runs the published image with named volumes only and does not mount or build anything from this repository.
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/foxhoundv/ctrlbridge/main/docker-compose.release.yml
+curl -fsSLO https://raw.githubusercontent.com/foxhoundv/ctrlbridge/main/.env.example
+cp .env.example .env        # optional: set WING_IP, CTRLBRIDGE_TAG=2027.01.01, ...
+docker compose -f docker-compose.release.yml up -d
+```
+
+(The raw download links work once the repository is public; until then, copy the files from a checkout.)
+
+### Option 3 — Build from source
+
+See [Build from source](#build-from-source) below.
+
+### First run
+
+1. Browse to `http://<server-ip>:8000` and create the first administrator account.
+2. In the Setup Wizard enter your **Wing's IP address**, run the OSC test, and finish the audio/recording steps.
+3. Wing OSC port is fixed at **2223** (outbound from the server); the server listens on **2224/udp** (OSC push events) and **2225/udp** (meter data). These UDP ports must be reachable **from the Wing** to the server, and the server must reach the Wing on **2223/udp** and **2222/tcp**.
+
+### Networking notes
+
+- **Linux:** bridge mode with the port mappings above works; for simpler NAT-free networking you may use `--network host` (drop the `-p` flags) or `network_mode: host` in Compose.
+- **Windows / macOS (Docker Desktop):** host networking is not supported; use the port mappings. Docker Desktop also does not expose USB audio devices to containers, so recording from the Wing USB is not available there.
+- **Firewall:** allow `8000/tcp`, `2224/udp`, `2225/udp` inbound, e.g. `sudo ufw allow 8000/tcp && sudo ufw allow 2224:2225/udp`.
+
+### Manage the container
+
+```bash
+docker logs -f ctrlbridge        # view logs
+docker stop ctrlbridge           # stop
+docker start ctrlbridge          # start again
+docker restart ctrlbridge        # restart (e.g. after connecting Wing USB)
+```
+
+With Compose, use `docker compose -f docker-compose.release.yml logs -f | stop | start | restart`.
+
+### Updating
+
+Your data lives in the named volumes, so updating means pulling a new tag and recreating the container. Do not delete the volumes (`docker compose down -v` / `docker volume rm` erase users, settings and recordings).
+
+```bash
+docker pull ghcr.io/foxhoundv/ctrlbridge:<new-version>
+docker stop ctrlbridge && docker rm ctrlbridge
+# re-run the same docker run command from Option 1 with the new tag
+```
+
+With Compose: set `CTRLBRIDGE_TAG=<new-version>` in `.env`, then `docker compose -f docker-compose.release.yml pull && docker compose -f docker-compose.release.yml up -d`.
+
+For administrator-approved, rollback-protected updates from the web UI inside a Proxmox LXC, use the [container update service](UPDATE-INSTALLATION.md).
+
+### Docs
+
+- [Proxmox LXC + USB audio setup](PROXMOX-INSTALLATION.md)
+- [Container update service](UPDATE-INSTALLATION.md)
+- [Release compose file](docker-compose.release.yml) · [`.env.example`](.env.example)
 
 ---
 
@@ -66,13 +179,15 @@ For detailed architecture documentation, see [MODULAR_ARCHITECTURE.md](MODULAR_A
 | 🎨 | **Three-Theme Mode**        | Dark · Mid Grey · Light — composite icon cycles through all three; preference persisted                                        |
 | ⚙  | **Setup Wizard**            | In-app OSC test, audio detection, live IP change — no restart required                                                         |
 | 🎙 | **Audio I/O Formats**       | USB audio: up to 48 ch, 24-bit @ 44.1/48 kHz; SD card multitrack WAV: 32-bit @ 44.1/48 kHz; USB playback: 24-bit @ 44.1/48 kHz |
-| 🐳 | **Docker**                  | Single `docker compose up --build` deployment                                                                                    |
+| 🐳 | **Docker**                  | Published multi-arch image (`docker run` / Compose) or `docker compose up --build` from source |
 | 🔌 | **Auto-Connect**            | Status indicators update within 500 ms of page load                                                                            |
 | 📡 | **Binary Protocol**         | Native Wing NRP support: meters, parameter changes via TCP 2222                                                                |
 
 ---
 
-## Quick Start
+## Build from source
+
+Use this to build the image yourself from a checkout (for the published image, see [Install](#install)).
 
 ```bash
 # 1. Copy and edit config
@@ -85,6 +200,10 @@ docker compose up --build -d
 # 3. Open in browser
 open http://localhost:8000
 ```
+
+`docker-compose.yml` is the source-build file: it mounts `.env`, `logs/`,
+the FX thumbnails and the Docker socket from the checkout. For the published
+image use [`docker-compose.release.yml`](docker-compose.release.yml) instead.
 
 The **Setup Wizard** launches automatically on first load. It walks through
 network config, tests the OSC connection to your Wing, and configures audio
@@ -137,6 +256,12 @@ is saved to `localStorage` and restored before the first paint to prevent any
 theme flash on reload.
 
 ---
+
+## Configuration
+
+Settings come from environment variables (`.env` with Compose from source,
+`-e` / `--env-file` with `docker run`, or the in-app Setup Wizard). See
+[`.env.example`](.env.example) for every option.
 
 ## Wing Network Setup
 
@@ -495,11 +620,16 @@ After rebuilding with v2.4.1+, verify the fix works:
    ```
 
 **Port 8000 in use**
-→ Edit `docker-compose.yml` — under `ports:` change `8000:8000` to `8080:8000`
+→ `docker run`: change `-p 8000:8000` to `-p 8080:8000`; Compose: edit `ports:` in your compose file
 (or any free port)
+
+If you started CtrlBridge with `docker run` or the release compose file, use
+`docker logs ctrlbridge` in place of `docker compose logs ctrlbridge` above.
 
 ---
 
 ## License
 
-MIT
+CtrlBridge is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+If you modify it and run it as a network service, you must make your modified
+source available to that service's users.
