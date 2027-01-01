@@ -79,6 +79,7 @@ class Router:
         self._dump_seq: list[tuple[int, float]] = []
         self._dump_capturing = False
         self._last_unknown_export = 0.0
+        self._pending_unknown: Dict[int, tuple] = {}
         self.last_static_hash_source: Optional[str] = None
         self.last_static_hash_count: int = 0
 
@@ -260,7 +261,10 @@ class Router:
         osc_path = self.resolve_hash(param_hash)
         if not osc_path:
             if self.auth_service:
-                self.auth_service.record_unknown_hash(param_hash, value_type, value)
+                # Buffered: a synchronous SQLite write per event stalls the event loop.
+                prev = self._pending_unknown.get(int(param_hash))
+                count = (prev[0] if prev else 0) + 1
+                self._pending_unknown[int(param_hash)] = (count, value_type, value)
             self.export_unknown_hashes()
             return False
 
@@ -285,6 +289,9 @@ class Router:
         if not force and now - self._last_unknown_export < 2.0:
             return
         self._last_unknown_export = now
+        pending, self._pending_unknown = self._pending_unknown, {}
+        if pending:
+            self.auth_service.record_unknown_hashes(pending)
         unknown_rows = self.auth_service.list_unknown_hashes()
         self.unknown_hashes_file.parent.mkdir(parents=True, exist_ok=True)
 
