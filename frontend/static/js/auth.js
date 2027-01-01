@@ -423,6 +423,10 @@ async function refreshAuthState() {
   const restored = await restoreSession();
   if (restored) return;
 
+  if (AUTH.needsSetup && window.CtrlLanding?.promptFirstRun) {
+    window.CtrlLanding.promptFirstRun();
+  }
+
   shell?.classList.remove('auth-pending');
   updateUserPill();
   toggleAuthShell(true);
