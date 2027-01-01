@@ -1,6 +1,7 @@
 // Landing screen: brand -> model picker shown before the Wing Remote entry flow.
 (function () {
   const STORAGE_KEY = 'ctrlbridge-mixer';
+  const FIRST_RUN_KEY = 'ctrlbridge-mixer-picked';
   const registry = () => window.MIXER_REGISTRY || [];
 
   function findModel(brandId, modelId) {
@@ -123,8 +124,16 @@
 
     function launch() {
       if (!saveChoice(localStorage, brandSel.value, modelSel.value)) return;
+      try { sessionStorage.setItem(FIRST_RUN_KEY, '1'); } catch (_err) {}
       hide();
     }
+
+    // A server with no accounts is a fresh install: ask for the mixer even if this
+    // browser remembers a choice from an earlier install.
+    api.promptFirstRun = function () {
+      try { if (sessionStorage.getItem(FIRST_RUN_KEY)) return; } catch (_err) {}
+      if (!root.classList.contains('landing-active')) show(false);
+    };
 
     fillBrands();
     fillModels();
