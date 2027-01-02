@@ -74,3 +74,12 @@ test('Update Now is offered only when the updater exists and nothing is recordin
   vm.runInContext('NOTIFIER.notifications[0].updaterAvailable = false', context);
   assert.equal(labels(), 'Dismiss');
 });
+
+test('update progress checklist follows the job status', () => {
+  const {context} = createNotifier();
+  const steps = s => vm.runInContext(`updateStepStates('${s}').join(',')`, context);
+  assert.equal(steps('pulling'), 'active,pending,pending,pending');
+  assert.equal(steps('deploying'), 'done,active,pending,pending');
+  assert.equal(steps('verifying'), 'done,done,active,pending');
+  assert.equal(steps('succeeded'), 'done,done,done,done');
+});
