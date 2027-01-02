@@ -27,7 +27,7 @@ RUN pip install --upgrade pip \
 
 # ── Stage 2: Runtime image ────────────────────────────────────────────────────
 FROM python:3.12-slim AS runtime
-ARG APP_VERSION=2027.01.01f
+ARG APP_VERSION=2027.01.01g
 ARG APP_REVISION=local
 ENV APP_VERSION=${APP_VERSION}
 ENV APP_REVISION=${APP_REVISION}

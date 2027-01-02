@@ -881,21 +881,39 @@
     height: 100%;
     display: flex; flex-direction: column; justify-content: flex-end;
   }
-  .meter-fill {
-    width: 100%;
-    border-radius: 1px;
-    transition: height .05s linear;
-    background: linear-gradient(
-      to top,
-      var(--green) 0%,
-      var(--green) var(--meter-yellow-start, 54%),
-      var(--amber) var(--meter-yellow-start, 54%),
-      var(--amber) var(--meter-red-start, 86%),
-      var(--red) var(--meter-red-start, 86%),
-      var(--red) 100%
+  /* 17-LED segmented meter (strips, Meters view, Routing, Channel settings):
+     LEDs 1-7 green, 8-11 yellow, 12-14 orange, 15-17 red. The fill is always
+     full size and clipped by setLedMeter() (meters.js) to the lit LED count. */
+  .meter-bar, .led-meter {
+    --led-dir: to top;
+    --led-zones: linear-gradient(
+      var(--led-dir),
+      var(--green) 0, var(--green) 41.176%,
+      #f5d90a 41.176%, #f5d90a 64.706%,
+      var(--orange) 64.706%, var(--orange) 82.353%,
+      var(--red) 82.353%, var(--red) 100%
+    );
+    --led-mask: repeating-linear-gradient(
+      var(--led-dir),
+      #000 0, #000 calc(100% / 17 - 1px),
+      transparent calc(100% / 17 - 1px), transparent calc(100% / 17)
     );
   }
-  /* Light mode: darker meter background for contrast */
+  .led-meter { position: relative; overflow: hidden; background: var(--meter-bg); }
+  .led-meter.led-h { --led-dir: to right; }
+  .meter-bar::before, .led-meter::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--led-zones); opacity: .16;
+    -webkit-mask-image: var(--led-mask); mask-image: var(--led-mask);
+  }
+  .meter-fill, .led-fill {
+    position: absolute; inset: 0;
+    background: var(--led-zones);
+    -webkit-mask-image: var(--led-mask); mask-image: var(--led-mask);
+    clip-path: inset(100% 0 0 0);
+  }
+  .led-h > .led-fill { clip-path: inset(0 100% 0 0); }
+  .meter-fill { height: 100% !important; }  /* Light mode: darker meter background for contrast */
   :root.light .meter-bar { background: #c8ccd6; }
   :root.light .fader-track { background: #c0c4ce; }
   :root.light .fader-handle {
@@ -1740,8 +1758,7 @@
   }
   .cs-icon-box img { width: 22px; height: 22px; object-fit: contain; }
   .cs-swatch-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3px var(--border-hi); }
-  .cs-meter { height: 8px; background: var(--meter-bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
-  .cs-meter > div { height: 100%; background: linear-gradient(90deg, var(--green), var(--amber), var(--red)); }
+  .cs-meter { height: 10px; border: 1px solid var(--border); border-radius: 2px; }
   .cs-mini-btn { padding: 4px 10px; font-size: 10px; }
   .cs-toggle { border-radius: 6px; }
   .cs-toggle:hover { background: var(--bg-surface); color: var(--text-primary); }
