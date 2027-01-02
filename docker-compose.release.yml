@@ -12,7 +12,7 @@
 # also saves the Wing IP in the persistent /data volume.
 #
 # Pick a release with CTRLBRIDGE_TAG (no leading "v"), e.g. in .env:
-#   CTRLBRIDGE_TAG=2027.01.01e
+#   CTRLBRIDGE_TAG=2027.01.01f
 #
 # Update: set the new CTRLBRIDGE_TAG, then
 #   docker compose -f docker-compose.release.yml pull
@@ -33,7 +33,7 @@
 
 services:
   ctrlbridge:
-    image: ghcr.io/foxhoundv/ctrlbridge:${CTRLBRIDGE_TAG:-2027.01.01e}
+    image: ghcr.io/foxhoundv/ctrlbridge:${CTRLBRIDGE_TAG:-2027.01.01f}
     container_name: ctrlbridge
     restart: unless-stopped
 

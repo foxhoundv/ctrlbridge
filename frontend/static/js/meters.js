@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01e — Meter Animation, EQ Drawing Helpers
+// CtrlBridge v2027.01.01f — Meter Animation, EQ Drawing Helpers
 // ── METER STATE & ANIMATION ──────────────────────────────────────────────────
 // Meter values come from the Wing via WebSocket (fader positions + subscription).
 // We smooth-interpolate toward target values each animation frame.

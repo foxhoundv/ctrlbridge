@@ -2,7 +2,7 @@
 
 <img src="assets/ctrlbridge-logo.png" alt="CtrlBridge logo" width="160">
 
-# CtrlBridge v2027.01.01e
+# CtrlBridge v2027.01.01f
 
 **Bridging how you control your Mixer!**
 
@@ -44,14 +44,14 @@ If you like this and want to support ongoing development, consider backing the p
 Images are published per release as `ghcr.io/foxhoundv/ctrlbridge:<version>` (no `v` prefix, no `latest` tag).
 
 ```bash
-docker pull ghcr.io/foxhoundv/ctrlbridge:2027.01.01e
+docker pull ghcr.io/foxhoundv/ctrlbridge:2027.01.01f
 
 docker run -d --name ctrlbridge --restart unless-stopped --privileged \
   -p 8000:8000 -p 2224:2224/udp -p 2225:2225/udp \
   -v ctrlbridge_data:/data \
   -v ctrlbridge_recordings:/recordings \
   -v ctrlbridge_snapshots:/snapshots \
-  ghcr.io/foxhoundv/ctrlbridge:2027.01.01e
+  ghcr.io/foxhoundv/ctrlbridge:2027.01.01f
 ```
 
 Open **http://&lt;server-ip&gt;:8000** and create the first administrator; the
@@ -70,7 +70,7 @@ in the `ctrlbridge_data` volume.
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/foxhoundv/ctrlbridge/main/docker-compose.release.yml
 curl -fsSLO https://raw.githubusercontent.com/foxhoundv/ctrlbridge/main/.env.example
-cp .env.example .env        # optional: set WING_IP, CTRLBRIDGE_TAG=2027.01.01e, ...
+cp .env.example .env        # optional: set WING_IP, CTRLBRIDGE_TAG=2027.01.01f, ...
 docker compose -f docker-compose.release.yml up -d
 ```
 
@@ -125,7 +125,13 @@ For administrator-approved, rollback-protected updates from the web UI inside a 
 
 ---
 
-## What's New in v2027.01.01e
+## What's New in v2027.01.01f
+
+🎚️ **No More Fader Lag**:
+
+- The Wing parameter hash table is now included where the app looks for it, so live changes arrive over the fast binary stream instead of pausing between OSC subscription renewals
+
+**Previously (v2027.01.01e):**
 
 🔄 **Update Progress Screen**:
 

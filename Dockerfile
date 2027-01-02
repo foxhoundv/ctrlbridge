@@ -27,7 +27,7 @@ RUN pip install --upgrade pip \
 
 # ── Stage 2: Runtime image ────────────────────────────────────────────────────
 FROM python:3.12-slim AS runtime
-ARG APP_VERSION=2027.01.01e
+ARG APP_VERSION=2027.01.01f
 ARG APP_REVISION=local
 ENV APP_VERSION=${APP_VERSION}
 ENV APP_REVISION=${APP_REVISION}
@@ -63,6 +63,7 @@ COPY backend/      ./backend/
 COPY frontend/     ./frontend/
 COPY resource-items/wing-data-tree-hashes.json ./wing-data-tree-hashes.json
 COPY resource-items/wing-data-tree-hashes.json ./resources/wing-data-tree-hashes.json
+COPY resource-items/wing-data-tree-hashes.json ./resource-items/wing-data-tree-hashes.json
 COPY entrypoint.sh ./entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
