@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01b — Mixer Model, Layer Navigation, Strip Rendering
+// CtrlBridge v2027.01.01c — Mixer Model, Layer Navigation, Strip Rendering
 // ── MIXER MODEL ──────────────────────────────────────
 // Single source of truth for all strip types, mirroring the Wing's state.
 // All arrays are 1-indexed via objects keyed by string channel number.
