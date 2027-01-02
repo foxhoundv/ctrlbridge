@@ -2,7 +2,7 @@
 
 <img src="assets/ctrlbridge-logo.png" alt="CtrlBridge logo" width="160">
 
-# CtrlBridge v2027.01.01d
+# CtrlBridge v2027.01.01e
 
 **Bridging how you control your Mixer!**
 
@@ -125,7 +125,7 @@ For administrator-approved, rollback-protected updates from the web UI inside a 
 
 ---
 
-## What's New in v2027.01.01d
+## What's New in v2027.01.01e
 
 🔔 **Update Notification Fix**:
 

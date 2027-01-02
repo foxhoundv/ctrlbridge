@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01d — Fader Drag, Knob Drag, Touch, Mute/Solo/Rec
+// CtrlBridge v2027.01.01e — Fader Drag, Knob Drag, Touch, Mute/Solo/Rec
 // ── FADER DRAG ──────────────────────────────────────
 let dragState = null;
 // Tracks which fader strips are currently being dragged.

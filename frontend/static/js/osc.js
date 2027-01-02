@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01d — WebSocket, OSC, Wing Status, Message Handler, Clock, Touch, Init
+// CtrlBridge v2027.01.01e — WebSocket, OSC, Wing Status, Message Handler, Clock, Touch, Init
 // ── WEBSOCKET AUTO-CONNECT ───────────────────────────
 // The WebSocket to our backend opens automatically on page load.
 // The backend's wing_probe_loop() handles Wing connectivity and broadcasts

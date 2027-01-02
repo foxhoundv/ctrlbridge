@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01d — Channel Settings Panel (Option C: Card Rail + Dashboard)
+// CtrlBridge v2027.01.01e — Channel Settings Panel (Option C: Card Rail + Dashboard)
 // ═══════════════════════════════════════════════════════════════════════════
 // CHANNEL SETTINGS PANEL
 // ═══════════════════════════════════════════════════════════════════════════
