@@ -367,7 +367,7 @@ async function loadAuthVersion() {
     const resp = await fetch('/api/system/version?t=' + Date.now(), { cache: 'no-store' });
     if (!resp.ok) return;
     const data = await resp.json();
-    versionEl.textContent = `Version ${data.version || '2027.01.01b'}`;
+    versionEl.textContent = `Version ${data.version || '2027.01.01c'}`;
   } catch (_err) {
     // Keep fallback text when backend version endpoint is unavailable.
   }
