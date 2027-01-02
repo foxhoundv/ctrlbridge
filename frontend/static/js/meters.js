@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01f — Meter Animation, EQ Drawing Helpers
+// CtrlBridge v2027.01.01g — Meter Animation, EQ Drawing Helpers
 // ── METER STATE & ANIMATION ──────────────────────────────────────────────────
 // Meter values come from the Wing via WebSocket (fader positions + subscription).
 // We smooth-interpolate toward target values each animation frame.
@@ -124,6 +124,23 @@ function applyMeterValues(levels) {
 // Track whether we have received at least one real meter packet from Wing
 let _metersHaveLiveData = false;
 
+const METER_LED_COUNT = 17;
+
+// clip-path that reveals only the LEDs whose threshold the level (0..1) has reached.
+function ledClipPath(level, horizontal) {
+  const lit = Math.max(0, Math.min(METER_LED_COUNT, Math.floor((Number(level) || 0) * METER_LED_COUNT + 1e-6)));
+  const off = ((METER_LED_COUNT - lit) / METER_LED_COUNT) * 100;
+  return { lit, clip: horizontal ? `inset(0 ${off}% 0 0)` : `inset(${off}% 0 0 0)` };
+}
+
+function setLedMeter(el, level, horizontal) {
+  if (!el) return;
+  const { lit, clip } = ledClipPath(level, horizontal);
+  if (el._lit === lit) return;
+  el._lit = lit;
+  el.style.clipPath = clip;
+}
+
 function animateMeters() {
   const layer = LAYERS[state.currentLayer];
   if (!layer) { requestAnimationFrame(animateMeters); return; }
@@ -184,7 +201,7 @@ function animateMeters() {
     ch.meter[0]   = current + diff * (diff > 0 ? 0.72 : 0.22);
 
     const fl = document.getElementById(`fill-l-${chKey}`);
-    if (fl) fl.style.height = (ch.meter[0] * 100) + '%';
+    setLedMeter(fl, ch.meter[0]);
 
     // Right channel — smooth the same way using ch.meter[1]
     const rKey    = `${chKey}-r`;
@@ -194,7 +211,7 @@ function animateMeters() {
     const rDiff    = rTarget - rCurrent;
     ch.meter[1]    = rCurrent + rDiff * (rDiff > 0 ? 0.72 : 0.22);
     const fr = document.getElementById(`fill-r-${chKey}`);
-    if (fr) fr.style.height = (ch.meter[1] * 100) + '%';
+    setLedMeter(fr, ch.meter[1]);
 
     // Clip LEDs — light when either channel peaks above -1 dBFS (≈ 0.983)
     const clipping = ch.meter[0] > 0.983 || ch.meter[1] > 0.983;
@@ -217,8 +234,20 @@ function animateMeters() {
         elId = `mv-${key}-L`;
       }
       const el = elId ? document.getElementById(elId) : null;
-      if (el) el.style.height = (Math.max(0, Math.min(1, val)) * 100) + '%';
+      setLedMeter(el, val);
     });
+  }
+
+  // Channel settings panel meters (horizontal LEDs for the open strip)
+  const csMeters = document.querySelectorAll('.led-fill[data-cs-meter]');
+  if (csMeters.length && typeof _csStripType !== 'undefined') {
+    const csKey = `${_csStripType}-${_csId}`;
+    const csStrip = typeof _csGetStrip === 'function' ? _csGetStrip() : null;
+    const liveL = _metersHaveLiveData ? meterTargets[csKey] : undefined;
+    const liveR = _metersHaveLiveData ? meterTargets[`${csKey}-r`] : undefined;
+    const lvlL = liveL !== undefined ? liveL : (csStrip?.meter?.[0] || 0);
+    const lvlR = liveR !== undefined ? liveR : (liveL !== undefined ? liveL : (csStrip?.meter?.[1] ?? lvlL));
+    csMeters.forEach((el) => setLedMeter(el, el.dataset.csMeter === 'R' ? lvlR : lvlL, true));
   }
 
   requestAnimationFrame(animateMeters);

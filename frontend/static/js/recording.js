@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01f — Recording Transport, Waveform, Param Updaters
+// CtrlBridge v2027.01.01g — Recording Transport, Waveform, Param Updaters
 // ── RECORDING TRANSPORT ─────────────────────────────
 function _recUpdateUI() {
   // Update all recording UI elements wherever they are in the DOM

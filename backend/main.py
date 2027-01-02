@@ -1,5 +1,5 @@
 """
-CtrlBridge v2027.01.01f - FastAPI Backend
+CtrlBridge v2027.01.01g - FastAPI Backend
 Bridges WebSocket (browser) <-> OSC/UDP (Behringer Wing mixer)
 and handles multitrack audio recording via sounddevice.
 

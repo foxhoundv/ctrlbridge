@@ -1,4 +1,4 @@
-// CtrlBridge v2027.01.01f — Channel Settings Panel (Option C: Card Rail + Dashboard)
+// CtrlBridge v2027.01.01g — Channel Settings Panel (Option C: Card Rail + Dashboard)
 // ═══════════════════════════════════════════════════════════════════════════
 // CHANNEL SETTINGS PANEL
 // ═══════════════════════════════════════════════════════════════════════════
@@ -524,14 +524,20 @@ function _csRenderHomeSolo(el) {
   </div>`;
 }
 
+// Horizontal 17-LED meter; meters.js animateMeters() keeps it live.
+function _csLedMeterHtml(side, level) {
+  const { clip } = ledClipPath(level, true);
+  return `<div class="cs-meter led-meter led-h"><div class="led-fill" data-cs-meter="${side}" style="clip-path:${clip}"></div></div>`;
+}
+
 function _csRenderHomeOverview(el, ch) {
   const eq = ch.eq || { on: false, bands: [] };
   const gateOn = !!(ch.gate?.on || ch.gateActive);
   const dynOn = !!(ch.dyn?.on || ch.dynActive);
   const ins1On = !!(ch.ins1?.on);
   const ins2On = !!(ch.ins2?.on);
-  const meterL = Math.max(0, Math.min(100, Number(ch.meter?.[0] || 0)));
-  const meterR = Math.max(0, Math.min(100, Number(ch.meter?.[1] || meterL)));
+  const meterL = Math.max(0, Math.min(1, Number(ch.meter?.[0] || 0)));
+  const meterR = Math.max(0, Math.min(1, Number(ch.meter?.[1] || meterL)));
   const faderPct = Math.round(Math.max(0, Math.min(100, Number(ch.fader || 0) * 100)));
   const faderDb = faderToDb(ch.fader || 0);
   const pan = Number(ch.pan || 0);
@@ -595,8 +601,8 @@ function _csRenderHomeOverview(el, ch) {
         <div class="cs-card-title"><span>LEVEL</span><span class="cs-tile-val">${faderDb}</span></div>
         <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;">
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <div class="cs-meter"><div style="width:${meterL}%"></div></div>
-            <div class="cs-meter"><div style="width:${meterR}%"></div></div>
+            ${_csLedMeterHtml('L', meterL)}
+            ${_csLedMeterHtml('R', meterR)}
           </div>
           <input type="range" min="0" max="100" value="${faderPct}" style="writing-mode:vertical-lr;direction:rtl;width:8px;height:90px;" oninput="_csHomeSetFader(this.value)">
         </div>
@@ -686,14 +692,14 @@ function _csHomeDrawPanFan(canvasId, pan) {
 }
 
 function _csHomeLevelsPanelHtml(ch) {
-  const meterL = Math.max(0, Math.min(100, Number(ch.meter?.[0] || 0)));
-  const meterR = Math.max(0, Math.min(100, Number(ch.meter?.[1] || meterL)));
+  const meterL = Math.max(0, Math.min(1, Number(ch.meter?.[0] || 0)));
+  const meterR = Math.max(0, Math.min(1, Number(ch.meter?.[1] || meterL)));
   const faderPct = Math.round(Math.max(0, Math.min(100, Number(ch.fader || 0) * 100)));
   const faderDb = faderToDb(ch.fader || 0);
   return `<div class="cs-card">
     <div class="cs-card-title"><span>LEVELS</span><span class="cs-tile-val">${faderDb}</span></div>
-    <div class="cs-meter"><div style="width:${meterL}%"></div></div>
-    <div class="cs-meter"><div style="width:${meterR}%"></div></div>
+    ${_csLedMeterHtml('L', meterL)}
+    ${_csLedMeterHtml('R', meterR)}
     <input type="range" class="cs-slider" min="0" max="100" value="${faderPct}" oninput="_csHomeSetFader(this.value)">
     <div class="cs-row" style="justify-content:space-between;">
       <button class="cs-toggle cs-mini-btn${ch.muted?' on':''}" onclick="_csHomeToggleMute()">MUTE</button>
