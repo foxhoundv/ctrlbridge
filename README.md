@@ -127,7 +127,12 @@ For administrator-approved, rollback-protected updates from the web UI inside a 
 
 ## What's New in v2027.01.01c
 
-🔐 **Auth + Setup Flow Polish**:
+⚡ **Faster Connect After Setup**:
+
+- Fixed a 30–40 second delay before Wing changes appeared after finishing the Setup Wizard
+- Unrecognised NRP hash events are now buffered and written to SQLite in one batch, and the unresolved-hash report is rebuilt in the background at most every 30 seconds instead of blocking the event loop
+
+🔐 **Auth + Setup Flow Polish** (previous release):
 
 - Corrected first-admin bootstrap field behavior (name/confirm fields only in setup mode)
 - Focus now starts on **First Name** for initial admin creation, then **Username** for standard login
