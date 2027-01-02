@@ -948,6 +948,11 @@ function renderMetersView() {
   const currentGroup = window._currentMeterGroup || 'all';
 
   // Helper: build one VU bar (stereo pair with label)
+  function ledClip(pct) {
+    const lit = Math.floor(Math.max(0, Math.min(100, pct)) / 100 * METER_LED_COUNT + 1e-9);
+    return `clip-path:inset(${((METER_LED_COUNT - lit) / METER_LED_COUNT * 100).toFixed(3)}% 0 0 0);`;
+  }
+
   function stereoMeterPair(key, stripName, shortLabel, height, accent) {
     const lvlL = (meterTargets[key] || meterTargets[`${key}-L`] || 0) * 100;
     const lvlR = (meterTargets[`${key}-r`] || meterTargets[`${key}-R`] || 0) * 100;
@@ -955,21 +960,15 @@ function renderMetersView() {
       <div style="font-size:8px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;height:10px;">${shortLabel}</div>
       <div style="display:flex;gap:2px;">
         <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-          <div style="width:11px;height:${height}px;background:var(--meter-bg);border-radius:2px;
-            border:1px solid var(--border);overflow:hidden;display:flex;align-items:flex-end;">
-            <div id="mv-${key}-L" style="width:100%;height:${lvlL}%;
-              background:linear-gradient(to top,${accent} 0%,${accent} 70%,var(--amber) 85%,var(--red) 100%);
-              transition:height .04s linear;"></div>
+          <div class="led-v" style="width:11px;height:${height}px;background:var(--meter-bg);border-radius:2px;overflow:hidden;">
+            <div id="mv-${key}-L" class="led-fill-v" style="${ledClip(lvlL)}"></div>
           </div>
           <div style="font-size:7px;color:var(--text-muted);text-align:center;width:11px;">L</div>
         </div>
         <div style="width:2px;"></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-          <div style="width:11px;height:${height}px;background:var(--meter-bg);border-radius:2px;
-            border:1px solid var(--border);overflow:hidden;display:flex;align-items:flex-end;">
-            <div id="mv-${key}-R" style="width:100%;height:${lvlR}%;
-              background:linear-gradient(to top,${accent} 0%,${accent} 70%,var(--amber) 85%,var(--red) 100%);
-              transition:height .04s linear;"></div>
+          <div class="led-v" style="width:11px;height:${height}px;background:var(--meter-bg);border-radius:2px;overflow:hidden;">
+            <div id="mv-${key}-R" class="led-fill-v" style="${ledClip(lvlR)}"></div>
           </div>
           <div style="font-size:7px;color:var(--text-muted);text-align:center;width:11px;">R</div>
         </div>

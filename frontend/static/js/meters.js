@@ -124,6 +124,18 @@ function applyMeterValues(levels) {
 // Track whether we have received at least one real meter packet from Wing
 let _metersHaveLiveData = false;
 
+const METER_LED_COUNT = 17;
+
+// Light only the LEDs whose threshold (n/17) the level has reached.
+function setMeterLeds(fillEl, level, horizontal = false) {
+  const lit = Math.floor(_clampMeter(Number(level) || 0, 0, 1) * METER_LED_COUNT + 1e-9);
+  if (fillEl._lit === lit) return;
+  fillEl._lit = lit;
+  const off = ((METER_LED_COUNT - lit) / METER_LED_COUNT * 100).toFixed(3);
+  fillEl.style.clipPath = horizontal ? `inset(0 ${off}% 0 0)` : `inset(${off}% 0 0 0)`;
+}
+window.setMeterLeds = setMeterLeds;
+
 function animateMeters() {
   const layer = LAYERS[state.currentLayer];
   if (!layer) { requestAnimationFrame(animateMeters); return; }
@@ -184,7 +196,7 @@ function animateMeters() {
     ch.meter[0]   = current + diff * (diff > 0 ? 0.72 : 0.22);
 
     const fl = document.getElementById(`fill-l-${chKey}`);
-    if (fl) fl.style.height = (ch.meter[0] * 100) + '%';
+    if (fl) setMeterLeds(fl, ch.meter[0]);
 
     // Right channel — smooth the same way using ch.meter[1]
     const rKey    = `${chKey}-r`;
@@ -194,7 +206,7 @@ function animateMeters() {
     const rDiff    = rTarget - rCurrent;
     ch.meter[1]    = rCurrent + rDiff * (rDiff > 0 ? 0.72 : 0.22);
     const fr = document.getElementById(`fill-r-${chKey}`);
-    if (fr) fr.style.height = (ch.meter[1] * 100) + '%';
+    if (fr) setMeterLeds(fr, ch.meter[1]);
 
     // Clip LEDs — light when either channel peaks above -1 dBFS (≈ 0.983)
     const clipping = ch.meter[0] > 0.983 || ch.meter[1] > 0.983;
@@ -217,7 +229,7 @@ function animateMeters() {
         elId = `mv-${key}-L`;
       }
       const el = elId ? document.getElementById(elId) : null;
-      if (el) el.style.height = (Math.max(0, Math.min(1, val)) * 100) + '%';
+      if (el) setMeterLeds(el, val);
     });
   }
 

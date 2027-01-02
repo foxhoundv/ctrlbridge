@@ -428,8 +428,8 @@ function createMasterStrip() {
     <div class="ch-number" style="color:var(--orange)">LR</div>
     <div class="ch-name-box" style="color:var(--orange)">MASTER</div>
     <div class="meter-wrap">
-      <div class="meter-bar" id="meter-l-master"><div class="meter-fill" id="fill-l-master" style="height:65%"></div><div class="meter-clip" id="clip-l-master"></div></div>
-      <div class="meter-bar" id="meter-r-master"><div class="meter-fill" id="fill-r-master" style="height:60%"></div><div class="meter-clip" id="clip-r-master"></div></div>
+      <div class="meter-bar" id="meter-l-master"><div class="meter-fill"       id="fill-l-master" style="clip-path:inset(35% 0 0 0)"></div><div class="meter-clip" id="clip-l-master"></div></div>
+            <div class="meter-bar" id="meter-r-master"><div class="meter-fill" id="fill-r-master" style="clip-path:inset(41% 0 0 0)"></div><div class="meter-clip" id="clip-r-master"></div></div>
     </div>
     <div class="fader-section" style="min-height:140px">
       <div class="fader-track" id="fader-track-master" onmousedown="startFaderDrag(event,'master')">

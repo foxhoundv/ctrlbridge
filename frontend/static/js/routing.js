@@ -469,13 +469,7 @@ function _routingRefreshMeters() {
       level = _routingGetSourceMeter(fill.dataset.meterGroup, fill.dataset.meterN);
     }
 
-    const axis = fill.dataset.meterAxis || 'x';
-    const pct = `${_routingMeterPct(level)}%`;
-    if (axis === 'y') {
-      fill.style.height = pct;
-    } else {
-      fill.style.width = pct;
-    }
+    setMeterLeds(fill, level, (fill.dataset.meterAxis || 'x') !== 'y');
     fill.style.opacity = level > 0.005 ? '1' : '0.35';
   });
 }
@@ -642,11 +636,9 @@ function _routingBuildChannels() {
           <span style="font-size:7px;font-weight:700;line-height:1;padding:2px 4px;border-radius:2px;
             background:${pillBg(muteOn)};color:${pillClr(muteOn)};border:1px solid ${pillBdr(muteOn)};">M</span>
         </div>
-        <div style="width:6px;border-radius:999px;background:var(--bg-surface);overflow:hidden;display:flex;align-items:flex-end;">
-          <div class="routing-meter-fill" data-meter-kind="source" data-meter-group="${group}" data-meter-n="${n}" data-meter-axis="y"
-            style="width:100%;height:${_routingMeterPct(srcLevel)}%;
-              opacity:${srcLevel > 0.005 ? '1' : '0.35'};
-              background:linear-gradient(180deg,var(--green,#3ddc84),#00d4d4);transition:height .09s linear,opacity .12s;"></div>
+        <div class="led-v" style="width:6px;background:var(--bg-surface);overflow:hidden;">
+          <div class="routing-meter-fill led-fill-v" data-meter-kind="source" data-meter-group="${group}" data-meter-n="${n}" data-meter-axis="y"
+            style="opacity:${srcLevel > 0.005 ? '1' : '0.35'};transition:opacity .12s;"></div>
         </div>
       </div>`);
   }
@@ -1054,11 +1046,9 @@ function _routingBuildSources() {
             ${hasPol ? `<span style="font-size:8px;background:#1a1a3a;color:#4a9eff;border-radius:2px;padding:1px 4px;">POL</span>` : ''}
           </div>
         </div>
-        <div style="width:6px;align-self:stretch;border-radius:999px;background:var(--bg-surface);overflow:hidden;display:flex;align-items:flex-end;">
-          <div class="routing-meter-fill" data-meter-kind="source" data-meter-group="${group}" data-meter-n="${n}" data-meter-axis="y"
-            style="width:100%;height:${_routingMeterPct(srcLevel)}%;
-              opacity:${srcLevel > 0.005 ? '1' : '0.35'};
-              background:linear-gradient(180deg,var(--green,#3ddc84),#00d4d4);transition:height .09s linear,opacity .12s;"></div>
+        <div class="led-v" style="width:6px;align-self:stretch;background:var(--bg-surface);overflow:hidden;">
+          <div class="routing-meter-fill led-fill-v" data-meter-kind="source" data-meter-group="${group}" data-meter-n="${n}" data-meter-axis="y"
+            style="opacity:${srcLevel > 0.005 ? '1' : '0.35'};transition:opacity .12s;"></div>
         </div>
       </div>`);
   }
@@ -1243,11 +1233,9 @@ function _routingBuildOutputs() {
           id="routing-out-src-${group}-${n}">
           ${srcLabel}
         </div>
-        <div style="height:4px;border-radius:999px;background:var(--bg-surface);overflow:hidden;">
-          <div id="routing-out-meter-${group}-${n}" class="routing-meter-fill" data-meter-kind="output" data-meter-group="${srcGrp}" data-meter-n="${srcN}"
-            style="height:100%;width:${_routingMeterPct(outLevel)}%;
-              opacity:${outLevel > 0.005 ? '1' : '0.35'};
-              background:linear-gradient(90deg,#00d4d4,var(--green,#3ddc84));transition:width .09s linear,opacity .12s;"></div>
+        <div class="led-h" style="height:4px;background:var(--bg-surface);overflow:hidden;">
+          <div id="routing-out-meter-${group}-${n}" class="routing-meter-fill led-fill-h" data-meter-kind="output" data-meter-group="${srcGrp}" data-meter-n="${srcN}"
+            style="opacity:${outLevel > 0.005 ? '1' : '0.35'};transition:opacity .12s;"></div>
         </div>
         <div style="font-size:8px;color:var(--text-muted);">↓ click to assign</div>
       </div>`);
