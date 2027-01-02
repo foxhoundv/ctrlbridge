@@ -454,6 +454,7 @@ window.performUpdate = async function(notifId) {
     notif.description = result.job.message;
     saveNotifications();
     NOTIFIER.updatePolling = true;
+    showUpdateOverlay(notif.updateVersion, result.job.status || 'queued', result.job.message, false);
     pollUpdateJob(result.job.id, notifId);
   } catch (e) {
     // Show error notification
@@ -473,6 +474,53 @@ window.performUpdate = async function(notifId) {
   }
 };
 
+const UPDATE_STEPS = [
+  {label: 'Downloading the update', statuses: ['queued', 'checking', 'pulling']},
+  {label: 'Applying the update', statuses: ['deploying']},
+  {label: 'Finishing up', statuses: ['verifying']},
+  {label: 'Done', statuses: ['succeeded']},
+];
+
+function updateStepStates(status) {
+  const current = UPDATE_STEPS.findIndex(s => s.statuses.includes(status));
+  return UPDATE_STEPS.map((step, i) => {
+    if (status === 'succeeded') return 'done';
+    if (current < 0) return 'pending';
+    return i < current ? 'done' : i === current ? 'active' : 'pending';
+  });
+}
+
+function showUpdateOverlay(version, status, message, failed) {
+  if (typeof document === 'undefined' || !document.body || !document.createElement) return;
+  let overlay = document.getElementById('updateOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'updateOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(10,12,16,0.96);' +
+      'display:flex;align-items:center;justify-content:center;font-family:inherit;color:#e8eaed;';
+    document.body.appendChild(overlay);
+  }
+  const states = updateStepStates(status);
+  const icons = {done: '\u2611', active: '\u25B6', pending: '\u2610'};
+  const rows = UPDATE_STEPS.map((step, i) =>
+    `<li style="padding:6px 0;opacity:${states[i] === 'pending' ? 0.5 : 1};font-weight:${states[i] === 'active' ? 600 : 400}">` +
+    `<span style="display:inline-block;width:1.6em">${icons[states[i]]}</span>${step.label}</li>`).join('');
+  const title = failed ? 'Update did not complete' : status === 'succeeded' ? 'Update complete' : 'Updating CtrlBridge';
+  const footer = failed ? 'Close' : status === 'succeeded' ? 'Reloading...' : 'Do not close this page. It will reload automatically.';
+  overlay.innerHTML = `<div style="background:#1b1f27;border:1px solid #333a46;border-radius:12px;padding:28px 32px;min-width:320px;max-width:440px">` +
+    `<h2 style="margin:0 0 4px;font-size:18px">${title}</h2>` +
+    `<div style="font-size:13px;opacity:.7;margin-bottom:14px">Version ${escapeNotificationText(version || '')}</div>` +
+    (failed ? '' : `<ul style="list-style:none;margin:0 0 14px;padding:0;font-size:14px">${rows}</ul>`) +
+    `<div style="font-size:12px;opacity:.75">${escapeNotificationText(failed ? message : footer)}</div>` +
+    (failed ? `<button onclick="hideUpdateOverlay()" style="margin-top:14px;padding:6px 14px">Close</button>` : '') +
+    `</div>`;
+}
+
+window.hideUpdateOverlay = function() {
+  const overlay = typeof document !== 'undefined' && document.getElementById ? document.getElementById('updateOverlay') : null;
+  if (overlay) overlay.remove();
+};
+
 async function pollUpdateJob(id, notifId) {
   if (state.currentUser?.role !== 'admin') {
     NOTIFIER.updatePolling = false;
@@ -486,9 +534,11 @@ async function pollUpdateJob(id, notifId) {
     if (!job || job.id !== id) {
       NOTIFIER.updatePolling = false;
       localStorage.removeItem('updateJob');
+      window.hideUpdateOverlay();
       addNotification('error', 'Update status changed', 'Update job no longer matches. Check the server update log.', []);
       return;
     }
+    showUpdateOverlay(job.version, job.status, job.message, ['failed', 'rolled_back'].includes(job.status));
     const notif = NOTIFIER.notifications.find(n => n.id === notifId);
     if (notif) {
       notif.title = `Update v${job.version}: ${job.status}`;
@@ -499,6 +549,10 @@ async function pollUpdateJob(id, notifId) {
       NOTIFIER.updatePolling = false;
       localStorage.removeItem('updateJob');
       if (notif) removeNotification(notifId);
+      if (job.status === 'succeeded') {
+        setTimeout(() => location.reload(), 2500);
+        return;
+      }
       addNotification(job.status === 'succeeded' ? 'info' : 'error',
         job.status === 'succeeded' ? 'Update verified' : 'Update did not complete',
         job.message, job.status === 'succeeded' ? [{label: 'Reload Now', onclick: 'reloadPage'}] : []);
@@ -513,5 +567,5 @@ async function pollUpdateJob(id, notifId) {
     }
     retry = true;
   }
-  if (retry) setTimeout(() => pollUpdateJob(id, notifId), 5000);
+  if (retry) setTimeout(() => pollUpdateJob(id, notifId), 2000);
 }
