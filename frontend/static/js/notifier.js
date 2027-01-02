@@ -3,7 +3,7 @@
 
 const NOTIFIER = {
   notifications: [],
-  currentVersion: '2027.01.01c',
+  currentVersion: '2027.01.01d',
   checkInterval: null,
   unreadCount: 0,
   updatePolling: false,
@@ -118,6 +118,24 @@ function saveNotifications() {
 // UI UPDATES
 // ─────────────────────────────────────────────────────────────────────────
 
+function notificationActions(notif) {
+  // Update notifications derive their buttons at render time so they react to
+  // recording state and to the updater being installed after the notice was saved.
+  if (notif.type !== 'update' || !notif.updateVersion || notif.installing) return notif.actions;
+  const dismiss = { label: 'Dismiss', onclick: 'dismissUpdateNotif' };
+  const canUpdate = notif.updaterAvailable && !state.recording;
+  return canUpdate ? [{ label: 'Update Now', onclick: 'performUpdate', primary: true }, dismiss] : [dismiss];
+}
+
+function notificationDescription(notif) {
+  if (notif.type !== 'update' || !notif.updateVersion || notif.installing) return notif.description;
+  if (!notif.updaterAvailable) {
+    return `${notif.description} The update service is not installed on the server, so the update must be installed manually (see UPDATE-INSTALLATION.md).`;
+  }
+  if (state.recording) return `${notif.description} Stop recording to enable Update Now.`;
+  return notif.description;
+}
+
 function updateNotifUI() {
   const content = document.getElementById('notifPanelContent');
   if (!content) return;
@@ -131,7 +149,9 @@ function updateNotifUI() {
 
   if (clearAllBtn) clearAllBtn.style.display = 'inline-flex';
 
-  content.innerHTML = NOTIFIER.notifications.map(notif => `
+  content.innerHTML = NOTIFIER.notifications.map(notif => {
+    const actions = notificationActions(notif);
+    return `
     <div class="notif-item ${notif.unread ? 'unread' : ''}" id="notif-${notif.id}" data-notif-id="${notif.id}">
       <div class="notif-item-header">
         <span class="notif-item-type ${notif.type}">${notif.type.toUpperCase()}</span>
@@ -139,10 +159,10 @@ function updateNotifUI() {
         <button class="notif-dismiss-btn" data-dismiss-id="${notif.id}" title="Dismiss">✕</button>
       </div>
       <div class="notif-item-title">${escapeNotificationText(notif.title)}</div>
-      <div class="notif-item-desc">${escapeNotificationText(notif.description)}</div>
-      ${notif.actions.length > 0 ? `
+      <div class="notif-item-desc">${escapeNotificationText(notificationDescription(notif))}</div>
+      ${actions.length > 0 ? `
         <div class="notif-item-actions">
-          ${notif.actions.map(action => `
+          ${actions.map(action => `
             <button class="notif-btn-action ${action.primary ? 'primary' : ''}" 
                     onclick="${action.onclick}(${notif.id})">
               ${action.label}
@@ -151,7 +171,8 @@ function updateNotifUI() {
         </div>
       ` : ''}
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function escapeNotificationText(value) {
@@ -182,7 +203,14 @@ function toggleNotifications() {
   const panel = document.getElementById('notifPanel');
   if (!panel) return;
   panel.classList.toggle('open');
+  if (panel.classList.contains('open')) updateNotifUI();
 }
+
+// Keep update buttons in sync with recording state while the panel is open.
+setInterval(() => {
+  const panel = document.getElementById('notifPanel');
+  if (panel && panel.classList.contains('open')) updateNotifUI();
+}, 2000);
 
 function formatDate(isoString) {
   const date = new Date(isoString);
@@ -233,16 +261,16 @@ async function checkForUpdates() {
         n => n.type === 'update' && n.updateVersion === latestVersion
       );
 
-      if (!existingUpdate) {
+      if (existingUpdate) {
+        existingUpdate.updaterAvailable = !!data.updater_available;
+        saveNotifications();
+        updateNotifUI();
+      } else {
         const notifId = addNotification(
           'update',
           `New Version Available: v${latestVersion}`,
-          `Current: v${currentVersion}. ${data.release.release_notes || 'A new release is available.'}` +
-            (data.updater_available ? '' : ' Install the LXC update service before updating.'),
-          [
-            ...(data.updater_available ? [{ label: 'Update Now', onclick: 'performUpdate', primary: true }] : []),
-            { label: 'Dismiss', onclick: 'dismissUpdateNotif' }
-          ]
+          `Current: v${currentVersion}. ${data.release.release_notes || 'A new release is available.'}`,
+          []
         );
 
         // Store additional data on the notification
@@ -250,7 +278,9 @@ async function checkForUpdates() {
         if (notif) {
           notif.updateVersion = latestVersion;
           notif.releaseNotes = data.release.release_notes;
+          notif.updaterAvailable = !!data.updater_available;
           saveNotifications();
+          updateNotifUI();
         }
       }
 
@@ -396,6 +426,7 @@ window.performUpdate = async function(notifId) {
 
   try {
     // Mark notification as pending
+    notif.installing = true;
     notif.title = 'Installing Update...';
     notif.description = 'Please wait while the new version is being installed.';
     notif.actions = [];
@@ -434,12 +465,10 @@ window.performUpdate = async function(notifId) {
     console.error('Update error:', e);
     
     // Re-show the update notification
+    notif.installing = false;
     notif.title = `New Version Available: v${notif.updateVersion}`;
     notif.description = `A new version of CtrlBridge is available. Current: v${NOTIFIER.currentVersion}`;
-    notif.actions = [
-      { label: 'Update Now', onclick: 'performUpdate', primary: true },
-      { label: 'Dismiss', onclick: 'dismissUpdateNotif' }
-    ];
+    notif.actions = [];
     updateNotifUI();
   }
 };

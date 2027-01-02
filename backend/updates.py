@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 
 REPOSITORY = "foxhoundv/ctrlbridge"
 IMAGE = "ghcr.io/foxhoundv/ctrlbridge"
-CURRENT_VERSION = os.getenv("APP_VERSION", "2027.01.01c").removeprefix("v")
+CURRENT_VERSION = os.getenv("APP_VERSION", "2027.01.01d").removeprefix("v")
 ACTIVE_STATUSES = {"queued", "checking", "pulling", "deploying", "verifying", "rolling_back"}
 
 

@@ -62,3 +62,15 @@ test('queued update is not reported as installed and sends only version and conf
   assert.equal(vm.runInContext("NOTIFIER.notifications.some(n => n.title === 'Update verified')", context), false);
   assert.equal(context.escapeNotificationText('<script>'), '&lt;script&gt;');
 });
+
+test('Update Now is offered only when the updater exists and nothing is recording', async () => {
+  const {context} = createNotifier();
+  await context.checkForUpdates();
+  const labels = () => vm.runInContext('notificationActions(NOTIFIER.notifications[0])', context).map(a => a.label).join(',');
+  assert.equal(labels(), 'Update Now,Dismiss');
+  context.state.recording = true;
+  assert.equal(labels(), 'Dismiss');
+  context.state.recording = false;
+  vm.runInContext('NOTIFIER.notifications[0].updaterAvailable = false', context);
+  assert.equal(labels(), 'Dismiss');
+});
